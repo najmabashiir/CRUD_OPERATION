@@ -8,17 +8,13 @@ $user = $stmt->fetch();
 if (!$user) { header('Location: index.php'); exit; }
 $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name = trim($_POST['name'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    $phone = trim($_POST['phone'] ?? '');
-    if ($name === '') { $errors[] = 'Name is required.'; }
-    if ($email === '') { $errors[] = 'Email is required.'; }
-    if (empty($errors)) {
-        $stmt = $pdo->prepare('UPDATE `user` SET name = ?, email = ?, phone = ? WHERE id = ?');
-        $stmt->execute([$name, $email, $phone, $id]);
-        header('Location: index.php');
-        exit;
-    }
+  $name = trim($_POST['name'] ?? '');
+  $email = trim($_POST['email'] ?? '');
+  $phone = trim($_POST['phone'] ?? '');
+  $stmt = $pdo->prepare('UPDATE `user` SET name = ?, email = ?, phone = ? WHERE id = ?');
+  $stmt->execute([$name, $email, $phone, $id]);
+  header('Location: index.php');
+  exit;
 }
 ?>
 <!doctype html>
@@ -27,20 +23,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Edit User</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="container">
-    <h1>Edit User</h1>
-    <?php if ($errors): ?>
-      <div class="errors"><?php echo implode('<br>', array_map('htmlspecialchars', $errors)); ?></div>
-    <?php endif; ?>
-    <form method="post">
-      <label>Name<br><input type="text" name="name" value="<?php echo htmlspecialchars($_POST['name'] ?? $user['name']) ?>"></label>
-      <label>Email<br><input type="email" name="email" value="<?php echo htmlspecialchars($_POST['email'] ?? $user['email']) ?>"></label>
-      <label>Phone<br><input type="text" name="phone" value="<?php echo htmlspecialchars($_POST['phone'] ?? $user['phone']) ?>"></label>
-      <p><button class="btn" type="submit">Update</button> <a href="index.php">Cancel</a></p>
+  <div class="container mt-4">
+    <h1 class="h5">Edit User</h1>
+    <form method="post" id="userForm">
+      <div class="mb-3">
+        <label class="form-label">Name</label>
+        <input class="form-control" type="text" name="name" required maxlength="100" value="<?php echo htmlspecialchars($_POST['name'] ?? $user['name']) ?>">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input class="form-control" type="email" name="email" required maxlength="100" value="<?php echo htmlspecialchars($_POST['email'] ?? $user['email']) ?>">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Phone</label>
+        <input class="form-control" type="text" name="phone" maxlength="20" value="<?php echo htmlspecialchars($_POST['phone'] ?? $user['phone']) ?>">
+      </div>
+      <div>
+        <button class="btn btn-primary" type="submit">Update</button>
+        <a class="btn btn-secondary" href="index.php">Cancel</a>
+      </div>
     </form>
   </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="main.js"></script>
 </body>
 </html>
